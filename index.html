@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Book a Cleaning</title>
+<meta name="claude:search" content="A mobile-friendly cleaning service booking app. Customers pick a service such as sofa, carpet, mattress or home cleaning, choose a date and time, enter their details, and send the booking by WhatsApp. Simple step-by-step form with a price estimate in Kenyan shillings.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f9d6b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--text:#12211b;--muted:#5d6d66;--accent:#0f9d6b;--accent-t:#fff;--line:#dfe7e3;--sel:#e6f6ef;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1714;--card:#18231f;--text:#e8f1ed;--muted:#9bb0a6;--line:#2a3a34;--sel:#17342a}}
+:root[data-theme="dark"]{--bg:#0f1714;--card:#18231f;--text:#e8f1ed;--muted:#9bb0a6;--line:#2a3a34;--sel:#17342a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.4}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 2px}
+.sub{color:var(--muted);margin:0 0 16px}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+h2{font-size:1.1rem;margin:0 0 12px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font-size:1rem;cursor:pointer}
+.opt.sel{border-color:var(--accent);background:var(--sel)}
+.opt small{display:block;color:var(--muted);font-size:.8rem}
+.opt b{white-space:nowrap;margin-left:10px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.9rem}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:1rem;background:var(--card);color:var(--text);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.times button{padding:12px 4px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:.95rem;cursor:pointer}
+.times button.sel{border-color:var(--accent);background:var(--sel);font-weight:700}
+.nav{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:15px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-t);font-size:1rem;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line);flex:0 0 90px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.sum div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);gap:12px}
+.sum div:last-child{border:0;font-weight:800;font-size:1.1rem}
+.sum span:first-child{color:var(--muted)}
+.err{color:#c0392b;font-size:.85rem;min-height:1.1em;margin-top:6px}
+.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px}
+.ok{text-align:center;padding:20px 8px}.ok .tick{font-size:3rem}
+.hide{display:none}
+.addph{display:block;text-align:center;padding:14px;border:2px dashed var(--accent);border-radius:12px;color:var(--accent);font-weight:700;cursor:pointer;margin-top:4px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Book a Cleaning</h1>
+  <p class="sub">Quick and easy. Takes under a minute.</p>
+  <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+  <div id="app"></div>
+</div>
+<script>
+// ====== EDIT THESE ======
+var BUSINESS_NAME = "Alhajj Cleaning Services";
+var WHATSAPP = "254792473023"; // bookings are sent to this WhatsApp number
+var SERVICES = [
+  {id:"sofa", name:"Sofa cleaning", note:"Per seat", price:600, unit:"seat", qty:true, max:10},
+  {id:"carpet", name:"Carpet cleaning", note:"Per square metre", price:150, unit:"sqm", qty:true, max:100},
+  {id:"mattress", name:"Mattress cleaning", note:"Per mattress", price:1500, unit:"mattress", qty:true, max:6},
+  {id:"home", name:"Home deep clean", note:"Whole house, per room", price:1200, unit:"room", qty:true, max:15}
+];
+var TIMES = ["8:00 AM","10:00 AM","12:00 PM","2:00 PM","4:00 PM"];
+// ========================
+var s = {step:0, service:null, qty:1, date:"", time:"", name:"", phone:"", area:"", notes:"", photos:[]};
+var MAXPH = 4;
+var app = document.getElementById("app");
+function money(n){return "KES " + n.toLocaleString("en-KE");}
+function svc(){return SERVICES.filter(function(x){return x.id===s.service})[0];}
+function total(){var v=svc();return v? v.price*s.qty : 0;}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function prettyDate(d){var p=d.split("-");return new Date(p[0],p[1]-1,p[2]).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});}
+function bar(){var b=document.getElementById("steps").children;for(var i=0;i<b.length;i++){b[i].className=i<=s.step?"on":"";}
+  document.getElementById("steps").classList.toggle("hide", s.step>3);}
+function go(n){s.step=n;render();window.scrollTo(0,0);}
+function pick(id){s.service=id;s.qty=1;render();}
+function setQty(d){var v=svc();s.qty=Math.max(1,Math.min(v.max,s.qty+d));render();}
+function pickTime(t){s.time=t;render();}
+function render(){
+  bar();
+  if(s.step===0){
+    var h='<div class="card"><h2>1. What do you need cleaned?</h2>';
+    SERVICES.forEach(function(v){
+      h+='<button class="opt'+(s.service===v.id?' sel':'')+'" onclick="pick(\''+v.id+'\')"><span>'+v.name+'<small>'+v.note+'</small></span><b>'+money(v.price)+'</b></button>';
+    });
+    h+='</div>';
+    if(s.service){var v=svc();
+      h+='<div class="card"><h2>How many ('+v.unit+')?</h2><div class="row" style="align-items:center"><button class="btn ghost" style="flex:0 0 60px" onclick="setQty(-1)">−</button><div style="text-align:center;font-size:1.6rem;font-weight:800">'+s.qty+'</div><button class="btn ghost" style="flex:0 0 60px" onclick="setQty(1)">+</button></div><p class="note">Estimate: <b>'+money(total())+'</b></p></div>';}
+    h+='<div class="nav"><button class="btn" '+(s.service?'':'disabled')+' onclick="go(1)">Next</button></div>';
+    app.innerHTML=h;
+  } else if(s.step===1){
+    var h='<div class="card"><h2>2. When should we come?</h2><label for="d">Date</label><input type="date" id="d" min="'+today()+'" value="'+s.date+'" onchange="s.date=this.value;render()"><label>Time</label><div class="times">';
+    TIMES.forEach(function(t){h+='<button class="'+(s.time===t?'sel':'')+'" onclick="pickTime(\''+t+'\')">'+t+'</button>';});
+    h+='</div></div><div class="nav"><button class="btn ghost" onclick="go(0)">Back</button><button class="btn" '+(s.date&&s.time?'':'disabled')+' onclick="go(2)">Next</button></div>';
+    app.innerHTML=h;
+  } else if(s.step===2){
+    app.innerHTML='<div class="card"><h2>3. Your details</h2>'+
+    '<label for="n">Your name</label><input id="n" autocomplete="name" value="'+esc(s.name)+'" placeholder="e.g. Mary Wanjiku">'+
+    '<label for="p">Phone number</label><input id="p" type="tel" autocomplete="tel" value="'+esc(s.phone)+'" placeholder="07XX XXX XXX">'+
+    '<label for="a">Area of work (where we will clean)</label><input id="a" value="'+esc(s.area)+'" placeholder="e.g. Kasarani, Mwiki Road">'+
+    '<button class="addph" style="width:100%;background:transparent;font-size:1rem" onclick="getLoc()">'+(s.loc?'✅ Area of work pinned (tap to update)':'📍 Share area of work')+'</button>'+
+    '<p class="note" style="text-align:left" id="lm">'+(s.locMsg||'Tap this when you are at the place to be cleaned, so we can find it easily.')+'</p>'+locHelp()+
+    '<label for="o">Anything we should know? (optional)</label><textarea id="o" rows="2">'+esc(s.notes)+'</textarea>'+
+    '<label>Photos of the item (optional)</label><label class="addph" for="f">📷 Add photos ('+s.photos.length+'/'+MAXPH+')</label><input type="file" id="f" accept="image/*" multiple class="hide" onchange="addPhotos(this)">'+thumbsHtml()+
+    '<p class="note" style="text-align:left">Photos help us give you a better quote.</p>'+
+    '<div class="err" id="e"></div></div>'+
+    '<div class="nav"><button class="btn ghost" onclick="save();go(1)">Back</button><button class="btn" onclick="next3()">Review</button></div>';
+  } else if(s.step===3){
+    var v=svc();
+    app.innerHTML='<div class="card sum"><h2>4. Check your booking</h2>'+
+    '<div><span>Service</span><span>'+v.name+' × '+s.qty+'</span></div>'+
+    '<div><span>Date</span><span>'+prettyDate(s.date)+'</span></div>'+
+    '<div><span>Time</span><span>'+s.time+'</span></div>'+
+    '<div><span>Name</span><span>'+esc(s.name)+'</span></div>'+
+    '<div><span>Phone</span><span>'+esc(s.phone)+'</span></div>'+
+    '<div><span>Area of work</span><span>'+esc(s.area||'')+(s.loc?(s.area?' ':'')+'📍 pinned':'')+'</span></div>'+
+    (s.photos.length?'<div><span>Photos</span><span>'+s.photos.length+' attached</span></div>':'')+
+    '<div><span>Estimated total</span><span>'+money(total())+'</span></div></div>'+
+    '<div class="nav"><button class="btn ghost" onclick="go(2)">Back</button><a class="btn" id="send" href="'+waLink()+'" target="_blank" rel="noopener" onclick="setTimeout(function(){go(4)},400)">Send on WhatsApp</a></div>'+
+    '<p class="note">Your booking opens in WhatsApp. Just press send.</p>';
+  } else {
+    app.innerHTML='<div class="card ok"><div class="tick">✅</div><h2>Booking sent!</h2><p>Thank you, '+esc(s.name)+'. '+BUSINESS_NAME+' will confirm with you shortly on '+esc(s.phone)+'.</p><p class="note">If WhatsApp did not open, tap below.</p>'+photoBlock()+'<a class="btn" href="'+waLink()+'" target="_blank" rel="noopener">Open WhatsApp again</a><div class="nav"><button class="btn ghost" style="flex:1" onclick="reset()">New booking</button></div></div>';
+  }
+}
+function save(){var g=function(i){var e=document.getElementById(i);return e?e.value:null;};
+  if(g("n")!==null){s.name=g("n").trim();s.phone=g("p").trim();s.area=g("a").trim();s.notes=g("o").trim();}}
+function next3(){save();var e=document.getElementById("e");
+  if(s.name.length<2){e.textContent="Please enter your name.";return;}
+  if(s.phone.replace(/\D/g,"").length<9){e.textContent="Please enter a valid phone number.";return;}
+  if(s.area.length<2&&!s.loc){e.textContent="Please type your area of work or share its location.";return;}
+  go(3);}
+function waLink(){var v=svc();
+  var m="Hello "+BUSINESS_NAME+", I would like to book:\n\n"+
+  "Service: "+v.name+" x "+s.qty+" "+v.unit+"\n"+
+  "Date: "+prettyDate(s.date)+"\nTime: "+s.time+"\n"+
+  "Name: "+s.name+"\nPhone: "+s.phone+"\nArea of work: "+(s.area||"see pin")+"\n"+
+  (s.loc?"Map pin of work area: https://maps.google.com/?q="+s.loc.lat+","+s.loc.lng+"\n":"")+
+  (s.notes?"Notes: "+s.notes+"\n":"")+
+  "Estimate: "+money(total());
+  return "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m);}
+function reset(){s={step:0,service:null,qty:1,date:"",time:"",name:"",phone:"",area:"",notes:"",photos:[],loc:null,locMsg:""};render();}
+function locHelp(){if(!s.locHelp)return '';
+  return '<div class="card" style="border-color:var(--accent)"><b>Turn on your location</b>'+
+  '<p style="margin:8px 0 4px"><b>Android:</b> swipe down from the top of the screen and tap <b>Location</b>. Then tap the 🔒 next to the web address, choose <b>Permissions</b> and allow <b>Location</b>.</p>'+
+  '<p style="margin:8px 0 4px"><b>iPhone:</b> open <b>Settings</b>, then <b>Privacy &amp; Security</b>, then <b>Location Services</b> and switch it on. Then find your browser (Safari or Chrome) in that list and choose <b>While Using</b>.</p>'+
+  '<button class="btn" style="margin-top:10px" onclick="getLoc()">I turned it on, try again</button>'+
+  '<p class="note">Or skip this and just type your area of work above.</p></div>';}
+function getLoc(){save();
+  if(!navigator.geolocation){s.locMsg='Location is not available on this phone. Please type your area.';render();return;}
+  s.locMsg='Finding your location...';s.locHelp=false;render();
+  navigator.geolocation.getCurrentPosition(function(p){
+    s.loc={lat:p.coords.latitude.toFixed(6),lng:p.coords.longitude.toFixed(6)};
+    s.locMsg='Got it. The pin of your area of work will be sent with the booking.';render();
+  },function(){
+    s.locMsg='Location is turned off or blocked on your phone.';s.locHelp=true;render();
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});}
+function thumbsHtml(){if(!s.photos.length)return '';var h='<div class="thumbs">';
+  s.photos.forEach(function(p,i){h+='<div class="thumb"><img src="'+p.url+'" alt="Photo '+(i+1)+'"><button onclick="removePhoto('+i+')" aria-label="Remove photo">×</button></div>';});
+  return h+'</div>';}
+function addPhotos(inp){save();var list=Array.prototype.slice.call(inp.files||[]);
+  list.forEach(function(f){if(s.photos.length<MAXPH&&f.type.indexOf('image/')===0){s.photos.push({file:f,url:URL.createObjectURL(f)});}});
+  render();}
+function removePhoto(i){save();s.photos.splice(i,1);render();}
+function photoBlock(){if(!s.photos.length)return '';
+  return '<div class="card" style="margin-top:12px"><b>Last step: send your photos</b><p class="note" style="text-align:left">You added '+s.photos.length+' photo'+(s.photos.length>1?'s':'')+'. Tap below, choose WhatsApp, then pick our chat.</p><button class="btn" onclick="sharePhotos()">Send photos</button><p class="note" id="pn"></p></div>';}
+function sharePhotos(){var files=s.photos.map(function(p){return p.file;});var pn=document.getElementById('pn');
+  if(navigator.canShare&&navigator.canShare({files:files})){navigator.share({files:files,text:'Photos for my booking - '+s.name}).catch(function(){});}
+  else{pn.textContent='Open our WhatsApp chat, tap the attach (+) icon, and choose your photos.';}}
+render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
